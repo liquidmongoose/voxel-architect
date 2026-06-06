@@ -1,0 +1,33 @@
+# Build artifacts — exclude binaries, the plain JS bundle, and the .mcpb itself.
+# index.js loads dist/bundle.cjs (.cjs forces CommonJS regardless of "type":"module").
+dist/bundle.js
+dist/voxel-architect
+dist/voxel-architect-*
+*.mcpb
+
+# Secrets — never package
+.env
+.env.*
+
+# Runtime data
+outputs/
+
+# Version control / IDE
+.git/
+.gitignore
+.idea/
+.DS_Store
+
+# Docker (not used in mcpb distribution)
+Dockerfile
+.dockerignore
+
+# Dev tooling
+eslint.config.js
+.npmrc
+package-lock.json
+
+# Internal / dev-only docs
+samples/
+CLAUDE_COMPONENT_A.md
+minecraft-mcp-spec.md

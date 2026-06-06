@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Voxel Architect AI</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div id="unlock-overlay" style="display: none;">
+        <div class="setup-card">
+            <h2>Welcome to Voxel Architect AI</h2>
+            <p>Enter your license key to get started generating Minecraft build concepts. Your key was delivered by email after purchase.</p>
+            <input type="text" id="unlock-key-input" placeholder="Enter your license key..." style="width: 100%; padding: 15px; border-radius: 10px; border: 1px solid var(--border); background: #2c2c2e; color: var(--text-primary); margin-bottom: 20px; font-size: 16px;">
+            <button onclick="App.saveUnlockKey()">Save Key</button>
+            <button id="cancel-unlock-btn" onclick="UI.showUnlockOverlay(false)" style="background: transparent; color: var(--text-secondary); border: 1px solid var(--border); padding: 12px; border-radius: 10px; width: 100%; font-weight: 500; cursor: pointer; margin-top: 10px;">Cancel</button>
+            <a href="https://voxelarchitect.ai" target="_blank" class="store-link" style="margin-top: 20px;">Get a license key at voxelarchitect.ai</a>
+        </div>
+    </div>
+
+    <div id="style-setup-overlay">
+        <div class="setup-card">
+            <h2>Define Your World</h2>
+            <p>To begin, tell the Architect what theme or era you are building in. This will generate your <b>theme.md</b> specification.</p>
+            <div class="theme-input-wrapper">
+                <input type="text" id="theme-input" placeholder="e.g. Weathered Pirate Cove, Dwarven Mountain Hall...">
+                <div class="theme-mode-pills">
+                    <button class="theme-pill active" id="theme-pill-ai" onclick="App.setThemeLock(false)">AI</button>
+                    <button class="theme-pill" id="theme-pill-exact" onclick="App.setThemeLock(true)">Exact</button>
+                </div>
+            </div>
+            <div id="theme-history"></div>
+            <button id="generate-style-btn" onclick="App.generateStyle()">Generate Specification</button>
+            <button id="cancel-style-btn" onclick="UI.showStyleSetup(false)">Cancel</button>
+            <div id="style-error" style="color: #ff453a; font-size: 12px; margin-top: 10px; display: none;"></div>
+        </div>
+    </div>
+
+    <header>
+        <div class="top-row">
+            <div id="theme-container">
+                <span id="theme-title" onclick="UI.toggleThemeTitleExpanded()">Loading Theme...</span>
+                <span id="edit-theme-btn" onclick="UI.showStyleSetup(true)">✏️</span>
+            </div>
+            <div id="credits-container" onclick="UI.showUnlockOverlay(true)" style="cursor: pointer;">
+                <div id="credits-display">-- credits remaining</div>
+                <div id="credit-badge"></div>
+            </div>
+        </div>
+        <div class="settings-bar">
+            <label class="toggle-container">
+                <input type="checkbox" id="memory-toggle" onchange="App.toggleMemory(this.checked)">
+                <span class="toggle-label">Contextual Memory</span>
+            </label>
+            <label class="toggle-container">
+                <input type="checkbox" id="auto-open-toggle" onchange="App.toggleAutoOpen(this.checked)">
+                <span class="toggle-label">Auto-open on Host</span>
+            </label>
+            <input type="file" id="file-upload" accept="image/*" style="display: none;" onchange="App.handleUpload(this)">
+            <button id="capture-btn" onclick="App.captureScreen()">🖥️ Capture</button>
+            <button id="upload-btn" onclick="document.getElementById('file-upload').click()">📷 Upload</button>
+        </div>
+        <div id="capture-screen-row" class="settings-bar" style="display: none;">
+            <label class="toggle-container">
+                <span class="toggle-label">Capture Screen</span>
+                <select id="capture-screen-select" onchange="App.selectCaptureScreen(this.value)"></select>
+            </label>
+        </div>
+        <div id="capture-tip" style="display:none;">
+            <span>💡 Minecraft on a different screen? Use <b>Capture Screen</b> above to avoid capturing your email or other windows.</span>
+            <button onclick="App.dismissCaptureTip()">Got it</button>
+        </div>
+        <div id="selection-chip">
+            <span class="chip-icon">📸</span>
+            <span id="chip-name"></span>
+            <span class="chip-clear" onclick="App.deselectScreenshot()">×</span>
+        </div>
+        <div class="prompt-container">
+            <textarea id="mobile-prompt" placeholder="Describe what to build... (tap a screenshot or type 'current screen')" rows="1"></textarea>
+            <button id="trigger-btn" disabled onclick="App.generate()">🪄 Generate</button>
+        </div>
+    </header>
+
+    <div id="concept-size-row" style="display: none;">
+        <span class="toggle-label">Size</span>
+        <input type="range" id="concept-size-slider" min="60" max="400" value="120" oninput="App.setConceptImageSize(this.value)">
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" data-tab="all" onclick="App.setTab('all')">All</div>
+        <div class="tab" data-tab="minecraft" onclick="App.setTab('minecraft')">⛏️ MC</div>
+        <div class="tab" data-tab="live" onclick="App.setTab('live')">🖥️ Live</div>
+        <div class="tab" data-tab="upload" onclick="App.setTab('upload')">📤 Uploads</div>
+        <div class="tab" data-tab="generated" onclick="App.setTab('generated')">🎨 Generated</div>
+    </div>
+
+    <main>
+        <div id="screenshot-list" class="screenshot-list">
+            <!-- Screenshots will be injected here -->
+        </div>
+        <div id="infinite-scroll-trigger">Loading more...</div>
+    </main>
+
+    <div id="fullscreen-overlay">
+        <div class="close-overlay" onclick="history.back()">&times;</div>
+        <div class="overlay-controls">
+            <div class="save-container">
+                <div class="save-btn" onclick="UI.toggleSaveDropdown(event)">💾 Save</div>
+                <div id="save-dropdown" class="save-dropdown">
+                    <div class="dropdown-item" onclick="App.saveToPhone()">📱 To Phone</div>
+                    <div class="dropdown-item" onclick="App.saveToComputer()">💻 To Computer</div>
+                </div>
+            </div>
+            <div class="save-btn" id="share-btn" onclick="App.shareCard()">🔗 Share</div>
+            <div class="save-btn" onclick="App.openInNewTab()">🔍 Zoom</div>
+            <div class="save-btn" id="regen-btn" onclick="App.regenerate()">↺ Regen</div>
+        </div>
+        <div class="fullscreen-content" onclick="UI.closeSaveDropdown()">
+            <div id="fullscreen-img-zone">
+                <div id="fullscreen-img-wrapper">
+                    <img id="fullscreen-img" src="">
+                </div>
+                <button id="img-mode-btn" onclick="UI.toggleImgMode()" title="Toggle fit/scroll"></button>
+            </div>
+            <div id="fullscreen-meta"></div>
+            <div id="fullscreen-text">
+                <span id="guide-text"></span>
+            </div>
+        </div>
+    </div>
+
+    <div id="generation-status"></div>
+
+    <div id="drag-drop-overlay">
+        <div id="drag-drop-zone">
+            <div class="drag-drop-icon">📷</div>
+            <div class="drag-drop-label">Drop image to upload</div>
+            <div class="drag-drop-sub">PNG, JPG, or WEBP</div>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/ui.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+{
+  "manifest_version": "0.2",
+  "name": "voxel-architect",
+  "display_name": "Voxel Architect AI",
+  "version": "1.0.0",
+  "description": "AI-powered Minecraft build concept generator. Generates architectural visualizations from screenshots and prompts, with a mobile gallery and remote control.",
+  "author": {
+    "name": "Liquid Mongoose LLC"
+  },
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/index.js"
+      ],
+      "env": {
+        "ARCHITECT_UNLOCK_KEY": "${ARCHITECT_UNLOCK_KEY}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "get_architect_status",
+      "description": "Returns the current system health, including unlock status, backend connectivity, and remaining AI credits."
+    },
+    {
+      "name": "set_unlock_key",
+      "description": "Saves the user's Voxel Architect AI activation key and verifies it against the backend."
+    },
+    {
+      "name": "get_remote_control_info",
+      "description": "Returns the local URL and an ASCII QR code to connect a mobile device as a remote control and visual gallery."
+    },
+    {
+      "name": "capture_build_context",
+      "description": "Captures and returns the latest Minecraft screenshot to provide visual context for the architect."
+    },
+    {
+      "name": "poll_mobile_commands",
+      "description": "Checks if the user has queued any generation commands from their mobile remote control."
+    },
+    {
+      "name": "establish_architectural_style",
+      "description": "Generates and saves a formal Architectural Specification for a chosen theme."
+    },
+    {
+      "name": "visualize_architectural_concept",
+      "description": "Generates a high-fidelity Minecraft architectural visualization based on the current style and a visual reference image."
+    }
+  ],
+  "tools_generated": true,
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ]
+  },
+  "user_config": {
+    "ARCHITECT_UNLOCK_KEY": {
+      "type": "string",
+      "title": "Voxel Architect License Key",
+      "description": "Your activation key from the purchase confirmation email at voxelarchitect.ai",
+      "required": false,
+      "sensitive": true
+    }
+  },
+  "license": "ISC"
+}

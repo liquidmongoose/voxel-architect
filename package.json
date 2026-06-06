@@ -1,0 +1,50 @@
+{
+  "name": "@liquidmongoose/mcp-server",
+  "version": "1.0.0",
+  "description": "AI-powered Minecraft build concept generator MCP server",
+  "main": "src/server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node src/server.js",
+    "lint": "eslint src/",
+    "build": "esbuild src/server.js --bundle --platform=node --target=node20 --format=cjs --outfile=dist/bundle.js",
+    "build-ext": "esbuild src/server.js --bundle --platform=node --target=node20 --format=cjs --outfile=dist/bundle.cjs",
+    "package": "npm run lint && npm run build && pkg . --output dist/voxel-architect-ai",
+    "package-mcpb": "npm run build-ext && mcpb pack . dist/voxel-architect.mcpb",
+    "inspect": "mcp-inspector node src/server.js"
+  },
+  "bin": "dist/bundle.js",
+  "pkg": {
+    "assets": [
+      "public/**/*"
+    ],
+    "targets": [
+      "node18-macos-arm64",
+      "node18-linux-x64",
+      "node18-win-x64"
+    ]
+  },
+  "keywords": ["mcp", "model-context-protocol", "minecraft", "ai", "architecture", "image-generation", "voxel", "claude", "gemini", "building", "concept-art"],
+  "author": "Liquid Mongoose LLC",
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "dotenv": "^17.4.0",
+    "express": "^5.2.1",
+    "qrcode-terminal": "^0.12.0",
+    "screenshot-desktop": "^1.15.3"
+  },
+  "devDependencies": {
+    "@anthropic-ai/mcpb": "^2.1.2",
+    "@eslint/js": "^9.0.0",
+    "@modelcontextprotocol/inspector": "^0.21.1",
+    "esbuild": "^0.28.0",
+    "eslint": "^9.0.0",
+    "globals": "^17.5.0",
+    "pkg": "^5.8.1"
+  }
+}

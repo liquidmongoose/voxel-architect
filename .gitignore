@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+
+# Generated concepts (local user data, not source)
+outputs/
+
+# macOS
+.DS_Store
+
+# IDEs
+.idea/
+.vscode/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# bundle.js is committed — it's the deterministic npx/Docker runtime artifact.
+# Standalone binaries and .mcpb are release artifacts distributed via GitHub Releases.
+dist/voxel-architect-*
+dist/*.mcpb
