@@ -33,7 +33,7 @@ eslint.config.js
 # Standalone binaries and mcpb bundle (GitHub Releases only — not needed for npx)
 dist/voxel-architect-*
 dist/*.mcpb
-dist/bundle.cjs
+dist/bundle.js
 
 # Version control
 .git/
