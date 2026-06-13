@@ -24,3 +24,7 @@ yarn-error.log*
 # Standalone binaries and .mcpb are release artifacts distributed via GitHub Releases.
 dist/voxel-architect-*
 dist/*.mcpb
+
+# Temporary pkg build assets — copied from node_modules before packaging, embedded in the exe.
+dist/screenCapture_1.3.2.bat
+dist/app.manifest

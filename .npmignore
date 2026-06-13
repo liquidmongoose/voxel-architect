@@ -35,6 +35,10 @@ dist/voxel-architect-*
 dist/*.mcpb
 dist/bundle.js
 
+# Temporary pkg build assets — embedded in the exe, not needed for npx consumers
+dist/screenCapture_1.3.2.bat
+dist/app.manifest
+
 # Version control
 .git/
 .gitignore
